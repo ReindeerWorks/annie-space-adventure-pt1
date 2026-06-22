@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Annie's Space Adventure 🚀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+/* Self-contained Home button (scoped; game CSS can't bleed in) */
+.bh-home-btn{position:fixed;top:12px;left:12px;z-index:9999;background:#8b5cf6;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-size:clamp(18px,4vw,24px);font-weight:bold;box-shadow:0 6px 0 rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:10px;}
+.bh-home-btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.15);}
+
+  :root {
+    --space-deep: #050818;
+    --space-mid: #0d1240;
+    --space-light: #1a1c5e;
+    --star-white: #f8f7ff;
+    --hot-yellow: #ffd93d;
+    --hot-orange: #ff8c42;
+    --candy-pink: #ff5d8f;
+    --bubble-blue: #4cc9f0;
+    --mint-green: #80ed99;
+    --soft-cream: #fff4d6;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 500;
+    background: var(--space-deep);
+    color: var(--star-white);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, #1a1c5e22 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, #4a1c5e33 0%, transparent 50%),
+      linear-gradient(180deg, #050818 0%, #0d0a2e 50%, #050818 100%);
+  }
+
+  /* ==================== STARFIELD ==================== */
+  .starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* ==================== HEADER ==================== */
+  .header {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 50px 20px 20px;
+  }
+
+  .header h1 {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(2.2rem, 7vw, 4.5rem);
+    line-height: 1;
+    background: linear-gradient(135deg, #ffd93d 0%, #ff8c42 40%, #ff5d8f 70%, #4cc9f0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 60px rgba(255, 217, 61, 0.3);
+    letter-spacing: 1px;
+  }
+
+  .header .subtitle {
+    margin-top: 10px;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    color: var(--soft-cream);
+    opacity: 0.85;
+  }
+
+  .read-intro-btn {
+    margin-top: 20px;
+    background: linear-gradient(135deg, var(--hot-yellow), var(--hot-orange));
+    color: var(--space-deep);
+    border: none;
+    padding: 14px 30px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #c97026, 0 12px 30px rgba(255, 140, 66, 0.4);
+    transform: translateY(0);
+    transition: transform 0.1s, box-shadow 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .read-intro-btn:active {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #c97026, 0 4px 15px rgba(255, 140, 66, 0.4);
+  }
+
+  /* ==================== ORBITAL VIEW ==================== */
+  .orbit-section {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 80vh;
+    min-height: 500px;
+    max-height: 800px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 30px 0;
+  }
+
+  .solar-system {
+    position: relative;
+    width: min(90vw, 90vh, 700px);
+    height: min(90vw, 90vh, 700px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sun-center {
+    position: absolute;
+    width: 12%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff5a6 0%, #ffd93d 40%, #ff8c42 80%, #ff5722 100%);
+    box-shadow:
+      0 0 30px #ffd93d,
+      0 0 60px #ff8c42,
+      0 0 100px rgba(255, 140, 66, 0.5);
+    cursor: pointer;
+    z-index: 5;
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes sunPulse {
+    0%, 100% { box-shadow: 0 0 30px #ffd93d, 0 0 60px #ff8c42, 0 0 100px rgba(255, 140, 66, 0.5); }
+    50% { box-shadow: 0 0 50px #ffd93d, 0 0 90px #ff8c42, 0 0 140px rgba(255, 140, 66, 0.7); }
+  }
+
+  .orbit {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .orbit-spinner {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    animation-name: orbitSpin;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+
+  .orbit.paused .orbit-spinner { animation-play-state: paused; }
+
+  @keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .orbit-planet {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+    transition: transform 0.2s;
+  }
+
+  .orbit-planet:active {
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+
+  /* Toggle pause button */
+  .pause-orbits {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    backdrop-filter: blur(10px);
+    z-index: 10;
+  }
+
+  /* ==================== SECTION TITLES ==================== */
+  .section {
+    position: relative;
+    z-index: 2;
+    padding: 40px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    text-align: center;
+    margin-bottom: 30px;
+    color: var(--soft-cream);
+    text-shadow: 0 4px 20px rgba(255, 217, 61, 0.3);
+  }
+
+  .section-title .emoji {
+    -webkit-text-fill-color: initial;
+    background: none;
+    display: inline-block;
+    transform: rotate(-5deg);
+  }
+
+  /* ==================== PLANET GRID ==================== */
+  .planet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+  }
+
+  .planet-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 20px 12px 16px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .planet-card:active {
+    transform: scale(0.95);
+    border-color: var(--hot-yellow);
+  }
+
+  .planet-card .planet-orb {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+
+  .planet-card .planet-name {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+  }
+
+  .planet-card .planet-tag {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  /* Planet visual styles - using radial gradients for 3D feel */
+  .planet-orb.sun {
+    background: radial-gradient(circle at 35% 35%, #fff5a6, #ffd93d 40%, #ff8c42 80%, #ff5722);
+    box-shadow: 0 0 25px #ff8c42, 0 0 40px rgba(255, 140, 66, 0.5);
+  }
+  .planet-orb.mercury {
+    background: radial-gradient(circle at 30% 30%, #d4cfc4, #8c8478 50%, #4a4337);
+  }
+  .planet-orb.venus {
+    background: radial-gradient(circle at 30% 30%, #fff0d0, #ffc575 40%, #c47e2e);
+  }
+  .planet-orb.earth {
+    background:
+      radial-gradient(ellipse at 25% 35%, #6cba6a 0%, transparent 25%),
+      radial-gradient(ellipse at 60% 60%, #6cba6a 0%, transparent 20%),
+      radial-gradient(circle at 30% 30%, #7dc4ee, #2a6fa8 60%, #14305a);
+  }
+  .planet-orb.mars {
+    background: radial-gradient(circle at 30% 30%, #ff9876, #d54d2c 50%, #7a2814);
+  }
+  .planet-orb.jupiter {
+    background:
+      repeating-linear-gradient(
+        180deg,
+        #d4a373 0px, #d4a373 8px,
+        #b07a4f 8px, #b07a4f 14px,
+        #d9b687 14px, #d9b687 22px,
+        #8e5e3c 22px, #8e5e3c 28px
+      ),
+      radial-gradient(circle at 30% 30%, #f4cba0, #c08956 60%, #5a3820);
+    background-blend-mode: overlay;
+    position: relative;
+  }
+  .planet-orb.jupiter::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 10px;
+    background: #c4341e;
+    border-radius: 50%;
+    top: 55%;
+    left: 25%;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
+  }
+  .planet-orb.saturn {
+    background: radial-gradient(circle at 30% 30%, #fff0c0, #f4d99e 50%, #b08a4a);
+    position: relative;
+  }
+  .planet-orb.saturn::before {
+    content: '';
+    position: absolute;
+    width: 130%;
+    height: 12px;
+    background:
+      linear-gradient(90deg, transparent 0%, #d9b687 15%, #fff0c0 50%, #d9b687 85%, transparent 100%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-20deg);
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0,0,0,0.3);
+  }
+  .planet-orb.uranus {
+    background: radial-gradient(circle at 30% 30%, #d8f5f1, #a3e6e0 50%, #4d8a85);
+    position: relative;
+  }
+  .planet-orb.uranus::before {
+    content: '';
+    position: absolute;
+    width: 110%;
+    height: 4px;
+    background: rgba(255,255,255,0.5);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(80deg);
+    border-radius: 50%;
+  }
+  .planet-orb.neptune {
+    background: radial-gradient(circle at 30% 30%, #7da0ff, #4862d6 50%, #1d2a7a);
+  }
+  .planet-orb.pluto {
+    background: radial-gradient(circle at 30% 30%, #e0c8a8, #b89c7a 50%, #6b5840);
+  }
+  .planet-orb.moon {
+    background: radial-gradient(circle at 30% 30%, #f0eee5, #c8c4b8 50%, #5a564e);
+  }
+
+  /* ==================== SPACECRAFT GRID ==================== */
+  .spacecraft-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .spacecraft-card {
+    background: linear-gradient(180deg, rgba(76, 201, 240, 0.1) 0%, rgba(76, 201, 240, 0.02) 100%);
+    border: 2px solid rgba(76, 201, 240, 0.3);
+    border-radius: 24px;
+    padding: 24px 16px 20px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.15s, border-color 0.2s;
+  }
+
+  .spacecraft-card:active {
+    transform: scale(0.95);
+    border-color: var(--bubble-blue);
+  }
+
+  .spacecraft-card .craft-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 4px 12px rgba(76, 201, 240, 0.5));
+  }
+
+  .spacecraft-card .craft-name {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+  }
+
+  .spacecraft-card .craft-tag {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  /* ==================== TRAVEL CALCULATOR ==================== */
+  .travel-section {
+    background: linear-gradient(180deg, rgba(255, 93, 143, 0.08) 0%, rgba(255, 217, 61, 0.04) 100%);
+    border-radius: 36px;
+    padding: 30px 20px;
+    border: 2px solid rgba(255, 217, 61, 0.2);
+    margin: 30px auto;
+    max-width: 900px;
+  }
+
+  .travel-prompt {
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 1.1rem;
+    opacity: 0.9;
+  }
+
+  .travel-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .travel-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+
+  .travel-btn:active {
+    transform: scale(0.95);
+  }
+
+  .travel-btn.active {
+    background: linear-gradient(135deg, var(--candy-pink), var(--hot-orange));
+    border-color: transparent;
+    box-shadow: 0 0 20px rgba(255, 93, 143, 0.5);
+  }
+
+  .destination-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 24px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .destination-grid.show {
+    display: grid;
+  }
+
+  .dest-pick {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid transparent;
+    color: white;
+    padding: 10px 4px;
+    border-radius: 16px;
+    cursor: pointer;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .dest-pick:active, .dest-pick.selected {
+    border-color: var(--hot-yellow);
+    background: rgba(255, 217, 61, 0.2);
+  }
+
+  .dest-pick .dest-icon {
+    font-size: 1.6rem;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .travel-result {
+    background: linear-gradient(135deg, rgba(255, 217, 61, 0.15), rgba(255, 93, 143, 0.15));
+    border: 2px solid var(--hot-yellow);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .travel-result.show {
+    display: block;
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .travel-result .rocket-row {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+  }
+
+  .travel-result .duration {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    color: var(--hot-yellow);
+    margin-bottom: 6px;
+  }
+
+  .travel-result .compare {
+    font-size: 1.1rem;
+    color: var(--soft-cream);
+    margin-top: 8px;
+  }
+
+  .read-result-btn {
+    margin-top: 16px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ==================== MODAL ==================== */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(5, 8, 24, 0.85);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: linear-gradient(180deg, #1a1c5e 0%, #0d0a2e 100%);
+    border: 3px solid rgba(255, 217, 61, 0.4);
+    border-radius: 32px;
+    padding: 30px 24px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    text-align: center;
+    position: relative;
+    transform: scale(0.7);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 60px rgba(255, 217, 61, 0.2);
+  }
+
+  .modal-overlay.show .modal {
+    transform: scale(1);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 93, 143, 0.2);
+    border: 2px solid var(--candy-pink);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  .modal .big-orb {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    margin: 10px auto 16px;
+    position: relative;
+    animation: floatOrb 4s ease-in-out infinite;
+  }
+
+  @keyframes floatOrb {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .modal h2 {
+    font-family: 'Lilita One', cursive;
+    font-size: 2.2rem;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--hot-yellow), var(--candy-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+
+  .modal .modal-tag {
+    font-size: 0.95rem;
+    opacity: 0.7;
+    margin-bottom: 16px;
+  }
+
+  .modal .modal-fact {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 16px;
+    border-radius: 18px;
+    margin-bottom: 16px;
+  }
+
+  .modal .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .stat-pill {
+    background: rgba(76, 201, 240, 0.15);
+    border: 1px solid rgba(76, 201, 240, 0.4);
+    color: var(--bubble-blue);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .read-modal-btn {
+    background: linear-gradient(135deg, var(--bubble-blue), var(--mint-green));
+    color: var(--space-deep);
+    border: none;
+    padding: 12px 28px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #2d8a8a, 0 8px 20px rgba(76, 201, 240, 0.4);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .read-modal-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #2d8a8a, 0 4px 10px rgba(76, 201, 240, 0.4);
+  }
+
+  .read-modal-btn.speaking {
+    background: linear-gradient(135deg, var(--candy-pink), var(--hot-orange));
+    box-shadow: 0 6px 0 #c93a4d, 0 8px 20px rgba(255, 93, 143, 0.4);
+  }
+
+  /* Speaking pulse effect */
+  .speaking-now::after {
+    content: '🔊';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 2rem;
+    animation: speakingBounce 0.6s ease-in-out infinite;
+  }
+
+  @keyframes speakingBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  /* Moon/sub-objects in modal */
+  .moons-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 12px 0;
+  }
+
+  .moon-chip {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .moon-chip:active {
+    background: rgba(255, 217, 61, 0.2);
+    border-color: var(--hot-yellow);
+  }
+
+  /* Floating rocket */
+  .floating-rocket {
+    position: absolute;
+    font-size: 2rem;
+    animation: rocketFloat 8s ease-in-out infinite;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  @keyframes rocketFloat {
+    0%, 100% { transform: translateY(0) rotate(-10deg); }
+    50% { transform: translateY(-20px) rotate(10deg); }
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px 20px 50px;
+    opacity: 0.5;
+    font-size: 0.85rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Mobile tweaks */
+  @media (max-width: 500px) {
+    .planet-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .planet-card {
+      padding: 14px 6px 10px;
+      border-radius: 18px;
+    }
+    .planet-card .planet-orb {
+      width: 50px;
+      height: 50px;
+    }
+    .planet-card .planet-name {
+      font-size: 0.95rem;
+    }
+    .planet-card .planet-tag {
+      display: none;
+    }
+    .spacecraft-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .destination-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
+</head>
+<body>
+<a href="https://annie.brieflyhome.com" class="bh-home-btn">🏠 Home</a>
+
+<!-- Animated starfield background -->
+<div class="starfield" id="starfield"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <h1>Annie's Space Adventure</h1>
+  <p class="subtitle">Tap a planet, listen to a story, blast off! 🚀</p>
+  <button class="read-intro-btn" onclick="speakIntro(this)">
+    <span>🔊</span> Read to me!
+  </button>
+</header>
+
+<!-- ORBITAL VIEW -->
+<section class="orbit-section">
+  <div class="solar-system" id="solarSystem">
+    <div class="sun-center" data-body="sun" title="Sun"></div>
+    <button class="pause-orbits" id="pauseBtn" title="Pause/Play">⏸️</button>
+  </div>
+</section>
+
+<!-- PLANET PICKER -->
+<section class="section">
+  <h2 class="section-title"><span class="emoji">🪐</span> Pick a Planet!</h2>
+  <div class="planet-grid" id="planetGrid"></div>
+</section>
+
+<!-- SPACECRAFT -->
+<section class="section">
+  <h2 class="section-title"><span class="emoji">🛸</span> Cool Spacecraft</h2>
+  <div class="spacecraft-grid" id="spacecraftGrid"></div>
+</section>
+
+<!-- TRAVEL CALCULATOR -->
+<section class="section">
+  <h2 class="section-title"><span class="emoji">🚀</span> How Long To Get There?</h2>
+  <div class="travel-section">
+    <p class="travel-prompt">Tap a place to see how long the trip would take!</p>
+
+    <div class="travel-buttons">
+      <button class="travel-btn" data-mode="from" onclick="setMode('from', this)">
+        <span>🏠</span> From: <strong id="fromLabel">Earth</strong>
+      </button>
+      <button class="travel-btn active" data-mode="to" onclick="setMode('to', this)">
+        <span>📍</span> To: <strong id="toLabel">Pick a place!</strong>
+      </button>
+    </div>
+
+    <div class="destination-grid show" id="destinationGrid"></div>
+
+    <div class="travel-result" id="travelResult">
+      <div class="rocket-row">🚀💨</div>
+      <div class="duration" id="resultDuration"></div>
+      <div class="compare" id="resultCompare"></div>
+      <button class="read-modal-btn read-result-btn" onclick="speakResult(this)">
+        <span>🔊</span> Read this to me!
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="big-orb" id="modalOrb"></div>
+    <h2 id="modalTitle"></h2>
+    <p class="modal-tag" id="modalSubtitle"></p>
+    <div class="stats-row" id="modalStats"></div>
+    <p class="modal-fact" id="modalFact"></p>
+    <div class="moons-list" id="modalMoons"></div>
+    <button class="read-modal-btn" id="readModalBtn" onclick="speakModal(this)">
+      <span>🔊</span> Read to me!
+    </button>
+  </div>
+</div>
+
+<footer>Made with ❤️ for Annie 🌟</footer>
+
+<script>
+// ==================== STAR FIELD ====================
+const starfield = document.getElementById('starfield');
+for (let i = 0; i < 150; i++) {
+  const star = document.createElement('div');
+  star.className = 'star';
+  const size = Math.random() * 2 + 1;
+  star.style.width = size + 'px';
+  star.style.height = size + 'px';
+  star.style.left = Math.random() * 100 + '%';
+  star.style.top = Math.random() * 100 + '%';
+  star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+  star.style.animationDelay = Math.random() * 3 + 's';
+  starfield.appendChild(star);
+}
+
+// ==================== DATA ====================
+const PLANETS = [
+  {
+    id: 'sun',
+    name: 'The Sun',
+    tag: 'A giant star!',
+    fact: "The Sun is a giant ball of super hot, glowing gas at the center of our solar system! It's so big that one million Earths could fit inside it. The Sun gives us light and warmth every single day.",
+    stats: ['Hottest!', 'Biggest!', 'A star, not a planet'],
+    moons: [],
+    orbitDistance: 0,
+    orbitDuration: 0,
+    orbitSize: 14,
+    color: '#ffd93d'
+  },
+  {
+    id: 'mercury',
+    name: 'Mercury',
+    tag: 'The tiny one',
+    fact: "Mercury is the smallest planet and the closest one to the Sun! It's a rocky little world covered in craters, like our Moon. One day on Mercury lasts 59 Earth days — that's a really long day!",
+    stats: ['Smallest', 'Closest to Sun', 'Rocky'],
+    moons: [],
+    orbitDistance: 18,
+    orbitDuration: 8,
+    orbitSize: 4,
+    color: '#a8a098'
+  },
+  {
+    id: 'venus',
+    name: 'Venus',
+    tag: 'Earth\'s hot twin',
+    fact: "Venus is the hottest planet in the whole solar system, even hotter than Mercury! It rains burning acid there, and the clouds are made of poison. Venus is almost the same size as Earth, but it's a very scary place to visit.",
+    stats: ['Hottest planet', 'Acid rain!', 'Cloudy'],
+    moons: [],
+    orbitDistance: 26,
+    orbitDuration: 14,
+    orbitSize: 5,
+    color: '#ffc575'
+  },
+  {
+    id: 'earth',
+    name: 'Earth',
+    tag: 'Our home!',
+    fact: "Earth is our home! It's the only planet we know that has plants, animals, and people. About 71 percent of Earth is covered in water — that's why it looks so blue from space!",
+    stats: ['Home sweet home', '71% water', '1 Moon'],
+    moons: ['Moon'],
+    orbitDistance: 34,
+    orbitDuration: 20,
+    orbitSize: 6,
+    color: '#4cc9f0'
+  },
+  {
+    id: 'mars',
+    name: 'Mars',
+    tag: 'The red planet',
+    fact: "Mars is called the red planet because its dirt is full of rust! It has the tallest mountain in the whole solar system, called Olympus Mons. It's three times taller than Mount Everest! Mars has two tiny moons.",
+    stats: ['Red color', 'Tallest mountain', '2 small moons'],
+    moons: ['Phobos', 'Deimos'],
+    orbitDistance: 42,
+    orbitDuration: 30,
+    orbitSize: 5,
+    color: '#d54d2c'
+  },
+  {
+    id: 'jupiter',
+    name: 'Jupiter',
+    tag: 'The biggest!',
+    fact: "Jupiter is the biggest planet in our whole solar system! It's so huge that all the other planets could fit inside it. Jupiter has a giant red storm, called the Great Red Spot, that has been swirling for more than 350 years!",
+    stats: ['Biggest planet', '95 moons!', 'Giant storm'],
+    moons: ['Io', 'Europa', 'Ganymede', 'Callisto'],
+    orbitDistance: 53,
+    orbitDuration: 50,
+    orbitSize: 11,
+    color: '#d4a373'
+  },
+  {
+    id: 'saturn',
+    name: 'Saturn',
+    tag: 'Pretty rings!',
+    fact: "Saturn has the most beautiful rings in the solar system! They're made of ice and rocks, some as small as snowflakes and some as big as houses. Saturn is so light that if you had a giant bathtub, it would float in the water!",
+    stats: ['Beautiful rings', '146 moons!', 'Floats in water'],
+    moons: ['Titan', 'Enceladus', 'Mimas'],
+    orbitDistance: 64,
+    orbitDuration: 80,
+    orbitSize: 9,
+    color: '#f4d99e'
+  },
+  {
+    id: 'uranus',
+    name: 'Uranus',
+    tag: 'Rolls sideways',
+    fact: "Uranus is tipped over on its side! It rolls around the Sun like a ball instead of spinning like a top. It's a beautiful pale blue color because of a gas called methane. Uranus is the coldest planet of all!",
+    stats: ['Tipped sideways', 'Coldest planet', '27 moons'],
+    moons: ['Titania', 'Oberon', 'Miranda'],
+    orbitDistance: 73,
+    orbitDuration: 120,
+    orbitSize: 7,
+    color: '#a3e6e0'
+  },
+  {
+    id: 'neptune',
+    name: 'Neptune',
+    tag: 'Super windy',
+    fact: "Neptune is the windiest planet of all! Winds there blow faster than the speed of sound. It's a deep, beautiful blue, just like the ocean. Neptune is so far away that one year there equals 165 Earth years!",
+    stats: ['Windiest', 'Deep blue', '14 moons'],
+    moons: ['Triton'],
+    orbitDistance: 82,
+    orbitDuration: 165,
+    orbitSize: 7,
+    color: '#4862d6'
+  },
+  {
+    id: 'pluto',
+    name: 'Pluto',
+    tag: 'Dwarf planet',
+    fact: "Pluto is a tiny dwarf planet way out at the edge of our solar system. It's so far away that the Sun looks like just a tiny bright star from there! Pluto has a heart-shaped patch of ice on its surface.",
+    stats: ['Dwarf planet', 'Heart on it ❤️', '5 moons'],
+    moons: ['Charon'],
+    orbitDistance: 92,
+    orbitDuration: 248,
+    orbitSize: 3,
+    color: '#b89c7a'
+  }
+];
+
+// Moons (separate data, can show modal)
+const MOONS = {
+  'Moon': { fact: "Our Moon is the only place outside Earth where humans have walked! Twelve astronauts have walked on the Moon. The first was Neil Armstrong in 1969. The Moon controls the tides in our oceans!", parent: 'Earth' },
+  'Phobos': { fact: "Phobos is one of Mars's two tiny moons. It's shaped like a lumpy potato! Phobos zips around Mars three times every day.", parent: 'Mars' },
+  'Deimos': { fact: "Deimos is Mars's smaller moon. It's even tinier than Phobos and looks like a little space rock floating near Mars.", parent: 'Mars' },
+  'Io': { fact: "Io is Jupiter's wildest moon — it has hundreds of erupting volcanoes! It's the most volcanic place in the whole solar system.", parent: 'Jupiter' },
+  'Europa': { fact: "Europa is covered in a thick shell of ice. Underneath the ice is a giant ocean of water — and scientists think there might even be alien fish swimming in it!", parent: 'Jupiter' },
+  'Ganymede': { fact: "Ganymede is the biggest moon in the solar system! It's even bigger than the planet Mercury. It's one of Jupiter's many moons.", parent: 'Jupiter' },
+  'Callisto': { fact: "Callisto has more craters on it than any other place in the solar system. It's a big, bumpy, ancient moon of Jupiter.", parent: 'Jupiter' },
+  'Titan': { fact: "Titan is Saturn's biggest moon and it's super weird! It rains liquid methane there, and there are lakes of liquid gas. It even has a thick atmosphere like Earth.", parent: 'Saturn' },
+  'Enceladus': { fact: "Enceladus is a tiny snow-white moon of Saturn. It shoots giant fountains of water-ice out into space from its south pole!", parent: 'Saturn' },
+  'Mimas': { fact: "Mimas looks just like the Death Star from Star Wars! It has one giant crater that takes up almost a third of the moon.", parent: 'Saturn' },
+  'Titania': { fact: "Titania is Uranus's biggest moon. It's a frozen icy world covered in cracks and canyons.", parent: 'Uranus' },
+  'Oberon': { fact: "Oberon is another big icy moon of Uranus. It has tall mountains and is covered in ancient craters.", parent: 'Uranus' },
+  'Miranda': { fact: "Miranda is one of the strangest moons! It looks like it was smashed apart and put back together. It has the tallest cliff in the solar system!", parent: 'Uranus' },
+  'Triton': { fact: "Triton is Neptune's biggest moon, and it spins backwards! It also has icy volcanoes that shoot frozen nitrogen into space.", parent: 'Neptune' },
+  'Charon': { fact: "Charon is Pluto's biggest moon, and it's almost as big as Pluto itself! They dance around each other like partners.", parent: 'Pluto' }
+};
+
+// Spacecraft data
+const SPACECRAFT = [
+  {
+    id: 'iss',
+    name: 'Space Station',
+    fullName: 'International Space Station',
+    icon: '🛰️',
+    tag: 'Astronauts live here!',
+    fact: "The International Space Station, or ISS, is a giant lab in space where astronauts live and work! It zooms around Earth 16 times every day. Astronauts from many different countries take turns living there. They float around because there's no gravity!",
+    stats: ['254 miles up', '16 trips/day', 'Since 1998']
+  },
+  {
+    id: 'hubble',
+    name: 'Hubble',
+    fullName: 'Hubble Space Telescope',
+    icon: '🔭',
+    tag: 'Takes space photos',
+    fact: "The Hubble Space Telescope is like a giant camera in space! It floats above Earth and takes amazing pictures of stars and galaxies far, far away. Hubble has been working for over 35 years!",
+    stats: ['Since 1990', 'Above Earth', 'Tons of photos']
+  },
+  {
+    id: 'jwst',
+    name: 'James Webb',
+    fullName: 'James Webb Space Telescope',
+    icon: '✨',
+    tag: 'Sees baby galaxies',
+    fact: "The James Webb Space Telescope is the newest super space telescope! It can see all the way back in time to when the first stars and galaxies were just babies. It uses a giant gold mirror to catch light from really far away.",
+    stats: ['Since 2021', 'Gold mirror', 'Sees in infrared']
+  },
+  {
+    id: 'voyager',
+    name: 'Voyager 1',
+    fullName: 'Voyager 1 Spacecraft',
+    icon: '🛸',
+    tag: 'Farthest ever!',
+    fact: "Voyager 1 was launched all the way back in 1977, and it's still flying! It's now the farthest human-made thing from Earth. It has even left our whole solar system! It carries a special golden record with sounds from Earth in case any aliens find it.",
+    stats: ['Since 1977', 'Past solar system', 'Has a golden record']
+  },
+  {
+    id: 'perseverance',
+    name: 'Mars Rover',
+    fullName: 'Perseverance Rover',
+    icon: '🤖',
+    tag: 'Drives on Mars!',
+    fact: "Perseverance is a robot car driving around on Mars right now! It's looking for tiny signs that life used to be on Mars long ago. It even has a little flying helicopter friend called Ingenuity!",
+    stats: ['On Mars now', 'Has a helicopter', 'Looks for life']
+  },
+  {
+    id: 'apollo',
+    name: 'Apollo 11',
+    fullName: 'Apollo 11 Lunar Module',
+    icon: '🌝',
+    tag: 'First on the Moon!',
+    fact: "Apollo 11 was the spaceship that took the very first humans to the Moon, way back in 1969! Neil Armstrong was the first person to step on the Moon. He said, 'That's one small step for man, one giant leap for mankind.'",
+    stats: ['Year 1969', 'First Moon landing', '3 brave astronauts']
+  }
+];
+
+// Travel time data — in hours, plus kid-friendly comparison
+const TRAVEL = {
+  'iss': { hours: 6, label: 'The ISS', icon: '🛰️', desc: 'about 6 hours', compare: 'Shorter than a school day!' },
+  'moon': { hours: 72, label: 'The Moon', icon: '🌙', desc: 'about 3 days', compare: 'A long weekend trip!' },
+  'mercury': { hours: 4584, label: 'Mercury', icon: '🟤', desc: 'about 6 and a half months', compare: 'From summer to almost the next year!' },
+  'venus': { hours: 3624, label: 'Venus', icon: '🟡', desc: 'about 5 months', compare: 'A whole season would pass!' },
+  'mars': { hours: 5040, label: 'Mars', icon: '🔴', desc: 'about 7 months', compare: 'About as long as a school year!' },
+  'jupiter': { hours: 52560, label: 'Jupiter', icon: '🟠', desc: 'about 6 years', compare: "Longer than you've been alive!" },
+  'saturn': { hours: 61320, label: 'Saturn', icon: '🪐', desc: 'about 7 years', compare: 'You\'d be in elementary school by then!' },
+  'uranus': { hours: 78840, label: 'Uranus', icon: '🩵', desc: 'about 9 years', compare: 'You\'d be a big kid!' },
+  'neptune': { hours: 105120, label: 'Neptune', icon: '🔵', desc: 'about 12 years', compare: 'You\'d be a teenager!' },
+  'pluto': { hours: 83220, label: 'Pluto', icon: '🟫', desc: 'about 9 and a half years', compare: 'Longer than 2 of you lined up in age!' },
+  'sun': { hours: 3600, label: 'The Sun', icon: '☀️', desc: 'about 5 months (super fast spaceship)', compare: 'But you would melt! ☀️' }
+};
+
+// ==================== ORBITAL VIEW ====================
+const solarSystem = document.getElementById('solarSystem');
+PLANETS.filter(p => p.id !== 'sun').forEach((planet, idx) => {
+  const orbit = document.createElement('div');
+  orbit.className = 'orbit';
+  orbit.style.width = (planet.orbitDistance * 2) + '%';
+  orbit.style.height = (planet.orbitDistance * 2) + '%';
+
+  const spinner = document.createElement('div');
+  spinner.className = 'orbit-spinner';
+  spinner.style.animationDuration = (planet.orbitDuration * 0.8) + 's';
+  spinner.style.animationDelay = '-' + (idx * 2.5) + 's';
+
+  const orbitPlanet = document.createElement('div');
+  orbitPlanet.className = 'orbit-planet planet-orb ' + planet.id;
+  const sizePct = planet.orbitSize * 0.55;
+  orbitPlanet.style.width = sizePct + '%';
+  orbitPlanet.style.height = sizePct + '%';
+  orbitPlanet.style.minWidth = '14px';
+  orbitPlanet.style.minHeight = '14px';
+  // Position on orbit edge (left side, will rotate around)
+  orbitPlanet.dataset.body = planet.id;
+  orbitPlanet.addEventListener('click', () => openPlanetModal(planet.id));
+
+  spinner.appendChild(orbitPlanet);
+  orbit.appendChild(spinner);
+  solarSystem.appendChild(orbit);
+});
+
+// Sun click
+document.querySelector('.sun-center').addEventListener('click', () => openPlanetModal('sun'));
+
+// Pause toggle
+let orbitsPaused = false;
+document.getElementById('pauseBtn').addEventListener('click', (e) => {
+  orbitsPaused = !orbitsPaused;
+  document.querySelectorAll('.orbit').forEach(o => o.classList.toggle('paused', orbitsPaused));
+  e.currentTarget.textContent = orbitsPaused ? '▶️' : '⏸️';
+});
+
+// ==================== PLANET CARDS ====================
+const planetGrid = document.getElementById('planetGrid');
+PLANETS.forEach(p => {
+  const card = document.createElement('div');
+  card.className = 'planet-card';
+  card.innerHTML = `
+    <div class="planet-orb ${p.id}"></div>
+    <div class="planet-name">${p.name}</div>
+    <div class="planet-tag">${p.tag}</div>
+  `;
+  card.addEventListener('click', () => openPlanetModal(p.id));
+  planetGrid.appendChild(card);
+});
+
+// ==================== SPACECRAFT CARDS ====================
+const spacecraftGrid = document.getElementById('spacecraftGrid');
+SPACECRAFT.forEach(s => {
+  const card = document.createElement('div');
+  card.className = 'spacecraft-card';
+  card.innerHTML = `
+    <span class="craft-icon">${s.icon}</span>
+    <div class="craft-name">${s.name}</div>
+    <div class="craft-tag">${s.tag}</div>
+  `;
+  card.addEventListener('click', () => openSpacecraftModal(s.id));
+  spacecraftGrid.appendChild(card);
+});
+
+// ==================== MODAL ====================
+let currentModalText = '';
+let currentModalIsSpacecraft = false;
+
+function openPlanetModal(id) {
+  const p = PLANETS.find(pl => pl.id === id);
+  if (!p) return;
+  currentModalIsSpacecraft = false;
+
+  document.getElementById('modalOrb').className = 'big-orb planet-orb ' + p.id;
+  document.getElementById('modalTitle').textContent = p.name;
+  document.getElementById('modalSubtitle').textContent = p.tag;
+  document.getElementById('modalFact').textContent = p.fact;
+
+  const stats = document.getElementById('modalStats');
+  stats.innerHTML = '';
+  p.stats.forEach(s => {
+    const pill = document.createElement('span');
+    pill.className = 'stat-pill';
+    pill.textContent = s;
+    stats.appendChild(pill);
+  });
+
+  const moonsList = document.getElementById('modalMoons');
+  moonsList.innerHTML = '';
+  if (p.moons && p.moons.length > 0) {
+    const label = document.createElement('div');
+    label.style.cssText = 'width: 100%; opacity: 0.7; font-size: 0.9rem; margin-bottom: 4px;';
+    label.textContent = '🌙 Moons (tap to learn more):';
+    moonsList.appendChild(label);
+    p.moons.forEach(m => {
+      const chip = document.createElement('span');
+      chip.className = 'moon-chip';
+      chip.textContent = m;
+      chip.addEventListener('click', () => openMoonModal(m));
+      moonsList.appendChild(chip);
+    });
+  }
+
+  currentModalText = `${p.name}. ${p.tag}. ${p.fact}`;
+  showModal();
+}
+
+function openMoonModal(name) {
+  const moon = MOONS[name];
+  if (!moon) return;
+  currentModalIsSpacecraft = false;
+
+  document.getElementById('modalOrb').className = 'big-orb planet-orb moon';
+  document.getElementById('modalTitle').textContent = name;
+  document.getElementById('modalSubtitle').textContent = `Moon of ${moon.parent}`;
+  document.getElementById('modalFact').textContent = moon.fact;
+  document.getElementById('modalStats').innerHTML = `<span class="stat-pill">Moon of ${moon.parent}</span>`;
+  document.getElementById('modalMoons').innerHTML = '';
+
+  currentModalText = `${name}, a moon of ${moon.parent}. ${moon.fact}`;
+  showModal();
+}
+
+function openSpacecraftModal(id) {
+  const s = SPACECRAFT.find(sp => sp.id === id);
+  if (!s) return;
+  currentModalIsSpacecraft = true;
+
+  const orb = document.getElementById('modalOrb');
+  orb.className = 'big-orb';
+  orb.style.cssText = 'width: 130px; height: 130px; margin: 10px auto 16px; display: flex; align-items: center; justify-content: center; font-size: 5rem; background: radial-gradient(circle, rgba(76, 201, 240, 0.2), transparent); animation: floatOrb 4s ease-in-out infinite;';
+  orb.textContent = s.icon;
+
+  document.getElementById('modalTitle').textContent = s.fullName;
+  document.getElementById('modalSubtitle').textContent = s.tag;
+  document.getElementById('modalFact').textContent = s.fact;
+
+  const stats = document.getElementById('modalStats');
+  stats.innerHTML = '';
+  s.stats.forEach(st => {
+    const pill = document.createElement('span');
+    pill.className = 'stat-pill';
+    pill.textContent = st;
+    stats.appendChild(pill);
+  });
+
+  document.getElementById('modalMoons').innerHTML = '';
+
+  currentModalText = `${s.fullName}. ${s.tag}. ${s.fact}`;
+  showModal();
+}
+
+function showModal() {
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  stopSpeaking();
+  // Reset modal orb inline styles for next planet
+  const orb = document.getElementById('modalOrb');
+  orb.style.cssText = '';
+  orb.textContent = '';
+}
+
+document.getElementById('modal').addEventListener('click', (e) => {
+  if (e.target.id === 'modal') closeModal();
+});
+
+// ==================== TEXT-TO-SPEECH ====================
+let currentUtterance = null;
+
+function pickVoice() {
+  const voices = speechSynthesis.getVoices();
+  if (!voices.length) return null;
+  // Prefer English female voices that sound friendly
+  const preferences = [
+    /Google US English/i,
+    /Samantha/i,
+    /Karen/i,
+    /Moira/i,
+    /Tessa/i,
+    /Microsoft Zira/i,
+    /Microsoft Aria/i,
+    /female/i
+  ];
+  for (const pat of preferences) {
+    const v = voices.find(v => pat.test(v.name) && /en/i.test(v.lang));
+    if (v) return v;
+  }
+  return voices.find(v => /en/i.test(v.lang)) || voices[0];
+}
+
+function speak(text, btn) {
+  stopSpeaking();
+  if (!('speechSynthesis' in window)) {
+    alert("Sorry, your device can't read out loud!");
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 0.92;
+  utterance.pitch = 1.1;
+  const v = pickVoice();
+  if (v) utterance.voice = v;
+
+  if (btn) btn.classList.add('speaking');
+
+  utterance.onend = () => {
+    if (btn) btn.classList.remove('speaking');
+  };
+  utterance.onerror = () => {
+    if (btn) btn.classList.remove('speaking');
+  };
+
+  currentUtterance = utterance;
+  speechSynthesis.speak(utterance);
+}
+
+function stopSpeaking() {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+  }
+  document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+}
+
+function speakIntro(btn) {
+  if (btn.classList.contains('speaking')) {
+    stopSpeaking();
+    return;
+  }
+  speak("Welcome to Annie's Space Adventure! Tap any planet to learn cool facts, or pick a place to see how long it takes to fly there in a rocket. Ready? Let's blast off!", btn);
+}
+
+function speakModal(btn) {
+  if (btn.classList.contains('speaking')) {
+    stopSpeaking();
+    return;
+  }
+  speak(currentModalText, btn);
+}
+
+function speakResult(btn) {
+  if (btn.classList.contains('speaking')) {
+    stopSpeaking();
+    return;
+  }
+  const dur = document.getElementById('resultDuration').textContent;
+  const cmp = document.getElementById('resultCompare').textContent;
+  speak(`A trip from ${fromPlace.label} to ${toPlace ? toPlace.label : ''} would take ${dur}. ${cmp}`, btn);
+}
+
+// Some browsers load voices asynchronously
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = () => {};
+  // Pre-warm voices
+  speechSynthesis.getVoices();
+}
+
+// ==================== TRAVEL CALCULATOR ====================
+let currentMode = 'to';
+let fromPlace = { id: 'earth', label: 'Earth', icon: '🌍' };
+let toPlace = null;
+
+function buildDestinationGrid() {
+  const grid = document.getElementById('destinationGrid');
+  grid.innerHTML = '';
+  const places = [
+    { id: 'sun', label: 'Sun', icon: '☀️' },
+    { id: 'mercury', label: 'Mercury', icon: '🟤' },
+    { id: 'venus', label: 'Venus', icon: '🟡' },
+    { id: 'earth', label: 'Earth', icon: '🌍' },
+    { id: 'moon', label: 'Moon', icon: '🌙' },
+    { id: 'mars', label: 'Mars', icon: '🔴' },
+    { id: 'jupiter', label: 'Jupiter', icon: '🟠' },
+    { id: 'saturn', label: 'Saturn', icon: '🪐' },
+    { id: 'uranus', label: 'Uranus', icon: '🩵' },
+    { id: 'neptune', label: 'Neptune', icon: '🔵' },
+    { id: 'pluto', label: 'Pluto', icon: '🟫' },
+    { id: 'iss', label: 'Space Station', icon: '🛰️' }
+  ];
+  places.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'dest-pick';
+    btn.innerHTML = `<span class="dest-icon">${p.icon}</span>${p.label}`;
+    btn.addEventListener('click', () => pickDestination(p));
+    grid.appendChild(btn);
+  });
+}
+buildDestinationGrid();
+
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.travel-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('destinationGrid').classList.add('show');
+}
+
+function pickDestination(place) {
+  if (currentMode === 'from') {
+    fromPlace = place;
+    document.getElementById('fromLabel').textContent = place.label;
+    // Auto-switch to "to"
+    if (!toPlace) {
+      currentMode = 'to';
+      document.querySelectorAll('.travel-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('[data-mode="to"]').classList.add('active');
+    }
+  } else {
+    toPlace = place;
+    document.getElementById('toLabel').textContent = place.label;
+  }
+  computeTravel();
+}
+
+function computeTravel() {
+  if (!fromPlace || !toPlace) return;
+  if (fromPlace.id === toPlace.id) {
+    document.getElementById('resultDuration').textContent = "You're already there!";
+    document.getElementById('resultCompare').textContent = "🎉";
+    document.getElementById('travelResult').classList.add('show');
+    return;
+  }
+
+  // For simplicity: travel from Earth to X uses TRAVEL[X]; reverse symmetric.
+  // For non-Earth pairs, we approximate using sum of distances from Earth (rough but good for kids)
+  let result;
+  if (fromPlace.id === 'earth') {
+    result = TRAVEL[toPlace.id];
+  } else if (toPlace.id === 'earth') {
+    result = TRAVEL[fromPlace.id];
+  } else {
+    // rough approximation
+    const f = TRAVEL[fromPlace.id];
+    const t = TRAVEL[toPlace.id];
+    if (!f || !t) {
+      result = TRAVEL[toPlace.id] || TRAVEL[fromPlace.id];
+    } else {
+      const totalHours = Math.abs((f.hours || 0) - (t.hours || 0)) + 24; // small buffer
+      result = formatHours(totalHours);
+    }
+  }
+
+  if (!result) return;
+
+  document.getElementById('resultDuration').textContent = result.desc;
+  document.getElementById('resultCompare').textContent = result.compare;
+  document.getElementById('travelResult').classList.add('show');
+}
+
+function formatHours(h) {
+  if (h < 24) return { desc: `about ${Math.round(h)} hours`, compare: 'Pretty quick for space!' };
+  if (h < 24*30) return { desc: `about ${Math.round(h/24)} days`, compare: 'Like a long camping trip!' };
+  if (h < 24*365) return { desc: `about ${Math.round(h/(24*30))} months`, compare: 'A long, long ride!' };
+  return { desc: `about ${Math.round(h/(24*365))} years`, compare: 'A really, really long trip!' };
+}
+
+// Initial state
+setTimeout(() => {
+  // pre-select to mode for first visit
+  document.getElementById('toLabel').textContent = 'Pick a place!';
+}, 100);
+
+// Stop speaking when page hidden
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopSpeaking();
+});
+</script>
+
+</body>
+</html>
